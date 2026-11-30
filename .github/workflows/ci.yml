@@ -1,0 +1,28 @@
+name: Firmware and tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: arduino/setup-arduino-cli@v2
+        with:
+          version: '1.2.2'
+      - name: Compile Uno and Mega with pinned dependencies
+        run: python scripts/build.py --install
+      - name: Test portable firmware logic and NMEA parsing
+        run: python scripts/test.py
+      - name: Validate documentation assets
+        run: python scripts/check_docs.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-uno-mega2560
+          path: .build/bin/
+          if-no-files-found: error
